@@ -1,0 +1,75 @@
+# calculadora_promedios.py
+
+def ingresar_calificaciones():
+    """Permite ingresar materias y calificaciones; retorna listas de nombres y calificaciones."""
+    nombres, calificaciones = [], []
+
+    while True:
+        nombre = input("Ingrese el nombre de la materia: ").strip()
+        if not nombre:
+            print("El nombre no puede estar vacío.")
+            continue
+
+        while True:
+            try:
+                cal = float(input(f"Calificación de {nombre} (0-10): "))
+                if 0 <= cal <= 10:
+                    break
+                print("Debe ingresar un número entre 0 y 10.")
+            except ValueError:
+                print("Ingrese un número válido.")
+
+        nombres.append(nombre)
+        calificaciones.append(cal)
+
+        if input("¿Desea agregar otra materia? (s/n): ").strip().lower() != "s":
+            break
+
+    return nombres, calificaciones
+
+
+def calcular_promedio(calificaciones):
+    return sum(calificaciones) / len(calificaciones) if calificaciones else 0
+
+
+def determinar_estado(calificaciones, umbral=5.0):
+    return [i for i, c in enumerate(calificaciones) if c >= umbral], \
+           [i for i, c in enumerate(calificaciones) if c < umbral]
+
+
+def encontrar_extremos(calificaciones):
+    if not calificaciones:
+        return None, None
+    return calificaciones.index(max(calificaciones)), calificaciones.index(min(calificaciones))
+
+
+def main():
+    print("=== Calculadora de Promedios de Materias ===\n")
+    nombres, calificaciones = ingresar_calificaciones()
+
+    if not nombres:
+        print("No se ingresaron materias. Programa finalizado.")
+        return
+
+    promedio = calcular_promedio(calificaciones)
+    aprobadas, reprobadas = determinar_estado(calificaciones)
+    idx_mejor, idx_peor = encontrar_extremos(calificaciones)
+
+    print("\n=== Resumen de Calificaciones ===")
+    [print(f"{n}: {c}") for n, c in zip(nombres, calificaciones)]
+    print(f"\nPromedio general: {promedio:.2f}")
+
+    print("\nMaterias aprobadas:", ', '.join(f"{nombres[i]} ({calificaciones[i]})" for i in aprobadas) or "Ninguna")
+    print("Materias reprobadas:", ', '.join(f"{nombres[i]} ({calificaciones[i]})" for i in reprobadas) or "Ninguna")
+
+    if idx_mejor is not None:
+        print(f"\nMejor calificación: {nombres[idx_mejor]} ({calificaciones[idx_mejor]})")
+        print(f"Peor calificación: {nombres[idx_peor]} ({calificaciones[idx_peor]})")
+
+    print("\n¡Programa finalizado. Gracias por usar la calculadora de promedios!")
+
+
+if __name__ == "__main__":
+    main()
+
+  
